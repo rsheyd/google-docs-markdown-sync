@@ -75,7 +75,7 @@ fi
 file_arguments=()
 for paired_file in "$@"; do
   case "$paired_file" in
-    *.md|*.csv) file_arguments+=(--file "$paired_file") ;;
+    *.md|*.[cC][sS][vV]) file_arguments+=(--file "$paired_file") ;;
     *) echo "GDMS only accepts Markdown (.md) or CSV (.csv) files: $paired_file" >&2; exit 64 ;;
   esac
 done
@@ -91,7 +91,6 @@ else
     -e 'display alert "GDMS Sync Failed" message (item 1 of argv)' \\
     -e 'end run' \\
     "$sync_result"
-  exit 1
 fi`;
 }
 

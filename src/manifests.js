@@ -101,6 +101,27 @@ export async function loadPairings(options = {}) {
   return pairings;
 }
 
+export function resolveSyncTargets(requestedPaths, pairings) {
+  const pairedPaths = new Map(pairings.map((pairing) => [pairing.absolutePath, pairing]));
+  const targetPaths = new Set();
+  const unmatched = [];
+  for (const requestedPath of requestedPaths) {
+    const absolutePath = path.resolve(requestedPath);
+    const parent = pairedPaths.get(path.dirname(absolutePath));
+    if (pairedPaths.has(absolutePath)) {
+      targetPaths.add(absolutePath);
+    } else if (path.extname(absolutePath).toLowerCase() === ".csv" && parent?.type === "spreadsheet") {
+      targetPaths.add(parent.absolutePath);
+    } else {
+      unmatched.push(absolutePath);
+    }
+  }
+  if (unmatched.length) {
+    throw new Error(`No pairing found for: ${unmatched.join(", ")}`);
+  }
+  return targetPaths;
+}
+
 export function markdownFilenameFromTitle(title) {
   const slug = String(title)
     .trim()

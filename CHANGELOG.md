@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.8.15] - Unreleased
+
+### Fixed
+
+- Sync the paired spreadsheet when a CSV is selected in Finder or passed to `gdms sync-once --file`. Show one Finder error dialog if the sync fails.
+
 ## [0.8.14] - 2026-11-27
 
 ### Added

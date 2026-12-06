@@ -89,7 +89,7 @@ Pass one or more paired Markdown paths to reconcile only those files immediately
 gdms sync-once --file /path/to/one.md --file /path/to/two.md
 ```
 
-This is the command used by the **Sync Paired File Now (GDMS)** Finder Quick Action. Every explicitly selected path must already have a pairing. A targeted no-change check refreshes the successful-sync timestamp; ordinary automatic no-change polling remains write-free.
+This is the command used by the **Sync Paired File Now (GDMS)** Finder Quick Action. Select a paired Markdown file or a CSV directly inside a paired spreadsheet folder. Selecting one or more CSVs in the same folder checks the whole spreadsheet once. A targeted no-change check refreshes the successful-sync timestamp. Ordinary automatic no-change polling remains write-free.
 
 The command reports the current pairing and total, replaces the in-progress
 line with its result in an interactive terminal, and finishes with action

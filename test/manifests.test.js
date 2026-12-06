@@ -11,8 +11,28 @@ import {
   spreadsheetIdFromUrl,
   markdownFilenameFromTitle,
   pairingLocalPath,
+  resolveSyncTargets,
   validateManifest,
 } from "../src/manifests.js";
+
+test("resolves selected spreadsheet CSVs to one folder target alongside paired Markdown", () => {
+  const pairings = [
+    { type: "spreadsheet", absolutePath: "/sync/snapshot" },
+    { type: "document", absolutePath: "/sync/notes.md" },
+  ];
+  assert.deepEqual(resolveSyncTargets([
+    "/sync/snapshot/Sheet1.csv",
+    "/sync/snapshot/Income Streams.CSV",
+    "/sync/notes.md",
+    "/sync/snapshot",
+  ], pairings), new Set(["/sync/snapshot", "/sync/notes.md"]));
+  assert.throws(() => resolveSyncTargets([
+    "/sync/notes.md",
+    "/sync/other/Sheet1.csv",
+    "/sync/snapshot/nested/Sheet1.csv",
+    "/sync/snapshot/GDMS.md",
+  ], pairings), /No pairing found for: \/sync\/other\/Sheet1\.csv, \/sync\/snapshot\/nested\/Sheet1\.csv, \/sync\/snapshot\/GDMS\.md/);
+});
 
 test("extracts document IDs from standard and account-routed URLs", () => {
   assert.equal(

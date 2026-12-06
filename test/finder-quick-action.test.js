@@ -81,7 +81,7 @@ test("paired-file Finder Quick Action requests an immediate targeted sync", () =
   assert.match(command, /GDMS Sync Complete/);
   assert.match(command, /display alert/);
   assert.match(command, /GDMS Sync Failed/);
-  assert.match(command, /\*\.md\|\*\.csv\)/);
+  assert.match(command, /\*\.md\|\*\.\[cC\]\[sS\]\[vV\]\)/);
 });
 
 test("Finder Quick Action workflow is a Finder service with escaped XML", () => {
@@ -192,4 +192,9 @@ test("paired-file action passes mixed Markdown and CSV paths intact and rejects 
   const output = execFileSync("/bin/zsh", ["-c", command, "gdms-action", ...files], { encoding: "utf8" });
   assert.ok(output.includes(JSON.stringify(["sync-once", "--file", files[0], "--file", files[1]])));
   assert.throws(() => execFileSync("/bin/zsh", ["-c", command, "gdms-action", "/tmp/unsupported.txt"], { stdio: "pipe" }), (error) => error.status === 64);
+
+  await fs.writeFile(cliPath, "console.error('Sync test failure'); process.exitCode = 1;\n");
+  const failureOutput = execFileSync("/bin/zsh", ["-c", command, "gdms-action", "/tmp/Sheet1.CSV"], { encoding: "utf8" });
+  assert.match(failureOutput, /GDMS Sync Failed/);
+  assert.match(failureOutput, /Sync test failure/);
 });

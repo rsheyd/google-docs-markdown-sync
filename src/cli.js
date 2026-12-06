@@ -44,6 +44,7 @@ import {
   loadPairings,
   removeDocumentPairing,
   registerPairing,
+  resolveSyncTargets,
 } from "./manifests.js";
 import { registerSpreadsheetPairing } from "./manifests.js";
 import { loadState, saveState, stateKey } from "./state.js";
@@ -979,21 +980,14 @@ async function main() {
   } else if (command === "location") {
     await manageLocations(locationAction, options);
   } else if (command === "sync-once") {
-    const requestedPaths = new Set(
-      optionValues(options.file).map((file) => path.resolve(file)),
-    );
-    if (requestedPaths.size) {
-      const pairings = await loadPairings();
-      const pairedPaths = new Set(pairings.map((pairing) => pairing.absolutePath));
-      const unmatched = [...requestedPaths].filter((file) => !pairedPaths.has(file));
-      if (unmatched.length) {
-        throw new Error(`No pairing found for: ${unmatched.join(", ")}`);
-      }
-    }
+    const requestedPaths = optionValues(options.file);
+    const targetPaths = requestedPaths.length
+      ? resolveSyncTargets(requestedPaths, await loadPairings())
+      : undefined;
     let announced = false;
     const results = await runSyncPass({
-      ...(requestedPaths.size ? { targetPaths: requestedPaths } : {}),
-      refreshStatus: requestedPaths.size > 0,
+      targetPaths,
+      refreshStatus: Boolean(targetPaths),
       onProgress(event) {
         if (!announced) {
           console.log(`Syncing ${event.total} pairing(s)…`);
